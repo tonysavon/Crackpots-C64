@@ -1,5 +1,8 @@
 //max three spiders at any time
 
+.const SPIDER_WINDOW_Y = 10 * 8 + 50
+.const SPIDER_CLIMB_HEIGHT = (21 - 10) * 8
+
 .label STATUS_SPIDER_POSITIONING = 	1
 .label STATUS_SPIDER_CLIMBING 	 = 	2
 .label STATUS_SPIDER_DYING		 =	4
@@ -80,7 +83,7 @@ spider:
 				asl
 				asl
 				asl
-				adc #10 * 8 + 50
+				adc #SPIDER_WINDOW_Y
 				cmp ypos,x
 				bcc !next+
 				
@@ -425,79 +428,63 @@ update_blue:
 					
 				
 
-deploy_red: 
+deploy_red:
+				lda #0
+				cpy #3
+				rol
+				eor #1
+				sta dir,x
+				ldy penalty
+				lda red_start_offset,y
+				jsr red_path_x
+				sta goal_bottom,x
+				rts
 
+update_red:
+				// Derive X from height so the route stays aligned at every speed.
 				lda penalty
 				asl
 				asl
 				asl
+				clc
+				adc #SPIDER_WINDOW_Y
 				sta p0tmp + 3
-				lda #[(21-10) * 8 ]
+				lda ypos,x
 				sec
-				sbc p0tmp + 3 //this is the horizontal gap
+				sbc p0tmp + 3
+				bcs !+
+				lda #0
+			!:	tay
+				lda red_path_offset,y
+				jsr red_path_x
+				asl
+				sta xpos_l,x
+				lda #0
+				rol
+				sta xpos_h,x
+				rts
 
-				lsr
+// Convert remaining horizontal distance to a position in pixel pairs.
+red_path_x:
 				sta p0tmp + 3
-
-				cpy #3
-				bcs !goesright+
-			
-				//window on the left, goes left.
-				lda #1
-				sta dir,x
-		
+				ldy goal_top,x
+				lda dir,x
+				beq !from_left+
 				lda column_to_x,y
 				clc
 				adc p0tmp + 3
-				sta goal_bottom,x
-				jmp !done+
-				
-			!goesright:
-				lda #0
-				sta dir,x
-				
+				rts
+			!from_left:
 				lda column_to_x,y
 				sec
 				sbc p0tmp + 3
-				sta goal_bottom,x
-				
-			!done:		
-				rts		
-				
-//x is the spider id
-update_red:
-				lda dir,x
-				beq !right+
-				
-				//left	
-				lda xpos_sub,x
-				sec
-				sbc spider_speed
-				sta xpos_sub,x
-				lda xpos_l,x
-				sbc spider_speed + 1
-				sta xpos_l,x
-				lda xpos_h,x
-				sbc #0
-				sta xpos_h,x
-				
-				jmp !done+
-				
-			!right:
-				lda xpos_sub,x
-				clc
-				adc spider_speed
-				sta xpos_sub,x
-				lda xpos_l,x
-				adc spider_speed + 1
-				sta xpos_l,x
-				lda xpos_h,x
-				adc #0
-				sta xpos_h,x
-				
-			!done:
-				rts	
-								
+				rts
+
+// Two window spacings at full height, with the same slope after a collapse.
+red_start_offset:
+.fill 6, round((SPIDER_CLIMB_HEIGHT - i * 8) * 32.0 / SPIDER_CLIMB_HEIGHT)
+red_path_offset:
+.fill SPIDER_CLIMB_HEIGHT + 1, round(i * 32.0 / SPIDER_CLIMB_HEIGHT)
 
 deploy_green:
 
@@ -609,6 +596,17 @@ next:			.byte 0		//circular counter.
 .label STATUS_FLOWERS_EXPLODING = 	2
 flowers:
 {
+		init_timing:
+				lda $02a6 // KERNAL PAL flag
+				bne !done+
+				lda #<trajectory_ntsc
+				sta fall_position + 1
+				lda #>trajectory_ntsc
+				sta fall_position + 2
+				lda #15
+				sta smash_duration + 1
+			!done:	rts
+
 
 		init:
 				lda #0
@@ -709,7 +707,8 @@ flowers:
 								
 				inc clock,x
 				ldy clock,x
-				lda trajectory,y
+		fall_position:
+				lda trajectory_pal,y
 				ldy penalty
 				clc
 				adc environment.penaltytoy0,y
@@ -733,18 +732,13 @@ flowers:
 				jmp !next+
 			
 			!exploding:
-				//exploding
-				lda clock,x
-
-				lsr
-			
-				clc
-				adc #[flowers_sprites & $3fff] / 64 + 1
+				ldy clock,x
+				lda smash_frames,y
 				sta frame,x
-				
 				inc clock,x
 				lda clock,x
-				cmp #8
+		smash_duration:
+				cmp #12
 				beq !off+
 				
 				jmp !next+
@@ -784,10 +778,15 @@ offset:
 xoff:
 .fill 6, 9 * 8 + 24 + 32 * i
 			
-trajectory:
-.fill 64, pow((i / 64.0),1.5) * 112 // + 6 * 8 + 50
-.fill 16, 112  //+ 6 * 8 + 50
-	
+// Full-height fall takes about one second on both video standards.
+trajectory_pal:
+.fill 51, pow(i / 50.0, 1.5) * 112
+trajectory_ntsc:
+.fill 61, pow(i / 60.0, 1.5) * 112
+
+smash_frames:
+.fill 15, ([flowers_sprites & $3fff] / 64) + 1 + min(3, floor(i / 3))
+
 status: .byte 0,0,0
 column:	.byte 0,0,0
 clock:	.byte 0,0,0

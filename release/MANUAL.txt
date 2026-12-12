@@ -1,5 +1,5 @@
 
-Crackpots - Commodore 64
+Crackpots - Commodore 64, version 1.1
 ----------------------------------------------------------------------------
 
 Coded by Antonio Savona
@@ -23,35 +23,41 @@ at the insect invaders... Quick! When too many bugs crawl into the windows,
 they'll start eating you out of house and home!
 
 
+>> VERSION 1.1
+
+Bug waves advance in difficulty closer to the Atari 2600 original. Pot drops
+and red bug routes have been retuned, with consistent pot timing on PAL and
+NTSC.
+
+
 >> BASIC BUG BASHING
 
 1.  Hook up your Commodore 64. Follow manufacturer's instructions.
 
-2.  With power OFF, plug in game cartridge.
+2.  Plug your joystick into Port 2.
 
-3.  Turn power ON. If no picture appears, check connection of your Commodore
-    64 system to TV, then repeat steps 1-3.
+3.  Load and run crackpots.prg from disk or open it in a C64 emulator.
+    Press fire at the loading screen to reach the title screen.
 
-4.  Plug in the Joystick Controller in Port 2 (Port 1 is not used). To move 
-    Potsy left or right, push the joystick left or right.
-    To push a pot over the ledge, press the red button when Potsy is
-    standing behind it.
+4.  On the title screen, move the joystick up or down to select a starting
+    stage from 1 to 8. Press fire to start the game.
 
-5.  To begin a new game, press the red button. You'll hear the pitter-patter
-    of tiny bug feet rising up through the sewer. Take a breath and get
+5.  Move Potsy left and right with the joystick. Press fire when he's
+    standing behind a pot to push it over the ledge. Take a breath and get
     ready...  here they come!!
 
 6.  Bugs come in waves. The first wave is black, then colors progress to
     blue, red and green. There are twelve bugs in each wave. When you make it
     through the green wave, the cycle will repeat. However, you'll then be at
-    the next level and all the bugs will move faster.
+    the next level and all the bugs will move faster, up to level 8.
 
 7.  Six Bonus Bugs are displayed below the sewer at the beginning of each
     wave. Whenever a bug slithers into a window, a Bonus Bug will disappear
     from this display. When six bugs have crawled into the windows, all six
     Bonus Bugs will be gone and your Joystick's red button won't release any
     more flowerpots. Then, one of the crawlers will chew up a layer of your
-    building, and you'll repeat the wave at a slower level.
+    building. You'll repeat the same wave one level lower, with level 1 as
+    the minimum.
 
 8.  The game ends when the creepy crawlers have gobbled up six layers of the
     building.

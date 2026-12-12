@@ -42,6 +42,7 @@ main:
 				sta $01
 			
 
+				jsr flowers.init_timing
 				jsr showpic
 			
 				jsr wait_button
@@ -185,8 +186,11 @@ test_game_events:
 				cmp #6
 				bne !skp+
 				jmp game_over
-			!skp:	
-				lda #0
+			!skp:
+				lda stage
+				beq !+
+				dec stage
+			!:	lda #0
 				sta nodrop
 				jmp levelloop
 				
@@ -235,6 +239,9 @@ test_game_events:
 				bne !+
 				lda #0
 				sta level
+				lda stage
+				cmp #7
+				bcs !+
 				inc stage
 			!:
 				jmp levelloop
@@ -305,27 +312,13 @@ level_init:
 				jsr hud_init
 				jsr spider.init
 			
-				lda penalty
-				asl
-				asl
-				sta p0tmp
-				
+				// All four colors share the stage's vertical climb speed.
 				lda stage
-			
-				asl
-				asl
-				ora level
-				sec
-				sbc p0tmp
-				bcs !skp+
-				lda #0
-			!skp:	
-				cmp #48
-				bcc !skp+	
-				lda #47
-			!skp:	
-				tax
-				
+				ldy $02a6 // KERNAL PAL flag
+				beq !+
+				ora #8
+			!:	tax
+
 				lda spider_speed_table.lo,x
 				sta spider_speed
 				lda spider_speed_table.hi,x
@@ -355,8 +348,10 @@ update_strategy_table:
 .lohifill 4, update_strategy_list.get(i)
 
 				
+// 8.8 pixels per frame, with PAL steps scaled by 60/50.
+.var climb_speeds = List().add(144, 182, 220, 255, 296, 334, 372, 410)
 spider_speed_table:
-.lohifill 48, 180 + 16*i				
+.lohifill 16, round(climb_speeds.get(i & 7) * (i < 8 ? 1.0 : 1.2))
 
 }
 
